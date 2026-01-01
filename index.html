@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Powerful Calculator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a2a3a, #0d1b2a);
+            padding: 20px;
+            color: #f1f1f1;
+        }
+
+        .calculator-container {
+            width: 100%;
+            max-width: 900px;
+            background-color: rgba(25, 35, 45, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            border: 1px solid #2a3a4a;
+        }
+
+        .calculator-header {
+            padding: 20px;
+            background: linear-gradient(to right, #2a3a4a, #1a2a3a);
+            text-align: center;
+            border-bottom: 2px solid #3a4a5a;
+        }
+
+        .calculator-header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 5px;
+            color: #4cc9f0;
+        }
+
+        .calculator-header p {
+            font-size: 1rem;
+            color: #a1c4d9;
+        }
+
+        .calculator-body {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .display-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 25px;
+            background-color: #1a2a3a;
+            border-right: 1px solid #2a3a4a;
+        }
+
+        .controls-section {
+            flex: 2;
+            min-width: 500px;
+            padding: 25px;
+        }
+
+        .display {
+            background-color: #0d1b2a;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #2a3a4a;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .previous-operation {
+            color: #7a8a99;
+            font-size: 1.2rem;
+            min-height: 30px;
+            word-break: break-all;
+        }
+
+        .current-operation {
+            color: #f1f1f1;
+            font-size: 2.5rem;
+            text-align: right;
+            word-break: break-all;
+            overflow-wrap: break-word;
+        }
+
+        .history {
+            background-color: #1a2a3a;
+            border-radius: 10px;
+            padding: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #2a3a4a;
+        }
+
+        .history h3 {
+            color: #4cc9f0;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #2a3a4a;
+            font-family: monospace;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .mode-selector {
+            display: flex;
+            margin-bottom: 20px;
+            background-color: #1a2a3a;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #2a3a4a;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            background-color: transparent;
+            border: none;
+            color: #a1c4d9;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .mode-btn.active {
+            background-color: #2a3a4a;
+            color: #4cc9f0;
+        }
+
+        .mode-btn:hover {
+            background-color: #2a3a4a;
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .keypad-basic {
+            grid-template-columns: repeat(5, 1fr);
+        }
+
+        .keypad-scientific {
+            grid-template-columns: repeat(5, 1fr);
+        }
+
+        .keypad-programmer {
+            grid-template-columns: repeat(5, 1fr);
+        }
+
+        .btn {
+            padding: 18px 5px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-number {
+            background-color: #2a3a4a;
+            color: #f1f1f1;
+        }
+
+        .btn-number:hover {
+            background-color: #3a4a5a;
+        }
+
+        .btn-operator {
+            background-color: #3a4a5a;
+            color: #4cc9f0;
+        }
+
+        .btn-operator:hover {
+            background-color: #4a5a6a;
+        }
+
+        .btn-function {
+            background-color: #1a3a4a;
+            color: #4cc9f0;
+        }
+
+        .btn-function:hover {
+            background-color: #2a4a5a;
+        }
+
+        .btn-equals {
+            background: linear-gradient(to right, #4cc9f0, #4361ee);
+            color: white;
+        }
+
+        .btn-equals:hover {
+            background: linear-gradient(to right, #3ab9e0, #3351de);
+        }
+
+        .btn-clear {
+            background-color: #5a2a3a;
+            color: #ff7b9c;
+        }
+
+        .btn-clear:hover {
+            background-color: #6a3a4a;
+        }
+
+        .btn-wide {
+            grid-column: span 2;
+        }
+
+        .btn-extra-wide {
+            grid-column: span 3;
+        }
+
+        .memory-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .memory-btn {
+            flex: 1;
+            padding: 10px;
+            background-color: #1a3a4a;
+            color: #a1c4d9;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .memory-btn:hover {
+            background-color: #2a4a5a;
+            color: #4cc9f0;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .footer {
+            padding: 15px;
+            text-align: center;
+            color: #7a8a99;
+            font-size: 0.9rem;
+            border-top: 1px solid #2a3a4a;
+            background-color: #1a2a3a;
+        }
+
+        .footer a {
+            color: #4cc9f0;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 850px) {
+            .calculator-body {
+                flex-direction: column;
+            }
+            
+            .display-section, .controls-section {
+                min-width: 100%;
+            }
+            
+            .display-section {
+                border-right: none;
+                border-bottom: 1px solid #2a3a4a;
+            }
+            
+            .keypad {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .keypad-basic, .keypad-scientific, .keypad-programmer {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        @media (max-width: 500px) {
+            .keypad {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .keypad-basic, .keypad-scientific, .keypad-programmer {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .btn {
+                padding: 15px 5px;
+                font-size: 1rem;
+            }
+            
+            .calculator-header h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-container">
+        <div class="calculator-header">
+            <h1><i class="fas fa-calculator"></i> Powerful Calculator</h1>
+            <p>Basic | Scientific | Programmer Modes</p>
+        </div>
+        
+        <div class="calculator-body">
+            <div class="display-section">
+                <div class="display">
+                    <div class="previous-operation" id="previous-operation"></div>
+                    <div class="current-operation" id="current-operation">0</div>
+                </div>
+                
+                <div class="memory-controls">
+                    <button class="memory-btn" id="mc">MC</button>
+                    <button class="memory-btn" id="mr">MR</button>
+                    <button class="memory-btn" id="m-plus">M+</button>
+                    <button class="memory-btn" id="m-minus">M-</button>
+                    <button class="memory-btn" id="ms">MS</button>
+                </div>
+                
+                <div class="history">
+                    <h3>Calculation History <button id="clear-history" style="background:none;border:none;color:#ff7b9c;cursor:pointer;">Clear</button></h3>
+                    <div id="history-list"></div>
+                </div>
+            </div>
+            
+            <div class="controls-section">
+                <div class="mode-selector">
+                    <button class="mode-btn active" data-mode="basic">Basic</button>
+                    <button class="mode-btn" data-mode="scientific">Scientific</button>
+                    <button class="mode-btn" data-mode="programmer">Programmer</button>
+                </div>
+                
+                <!-- Basic Calculator Keypad -->
+                <div class="keypad keypad-basic" id="basic-keypad">
+                    <button class="btn btn-clear" data-action="clear">C</button>
+                    <button class="btn btn-clear" data-action="clear-entry">CE</button>
+                    <button class="btn btn-function" data-action="backspace"><i class="fas fa-backspace"></i></button>
+                    <button class="btn btn-operator" data-operator="/">/</button>
+                    <button class="btn btn-operator" data-operator="√">√</button>
+                    
+                    <button class="btn btn-number" data-number="7">7</button>
+                    <button class="btn btn-number" data-number="8">8</button>
+                    <button class="btn btn-number" data-number="9">9</button>
+                    <button class="btn btn-operator" data-operator="*">×</button>
+                    <button class="btn btn-function" data-operator="^">x^y</button>
+                    
+                    <button class="btn btn-number" data-number="4">4</button>
+                    <button class="btn btn-number" data-number="5">5</button>
+                    <button class="btn btn-number" data-number="6">6</button>
+                    <button class="btn btn-operator" data-operator="-">-</button>
+                    <button class="btn btn-function" data-operator="%">%</button>
+                    
+                    <button class="btn btn-number" data-number="1">1</button>
+                    <button class="btn btn-number" data-number="2">2</button>
+                    <button class="btn btn-number" data-number="3">3</button>
+                    <button class="btn btn-operator" data-operator="+">+</button>
+                    <button class="btn btn-function" data-operator="1/x">1/x</button>
+                    
+                    <button class="btn btn-number" data-number="0">0</button>
+                    <button class="btn btn-number" data-number=".">.</button>
+                    <button class="btn btn-equals btn-wide" data-action="equals">=</button>
+                </div>
+                
+                <!-- Scientific Calculator Keypad -->
+                <div class="keypad keypad-scientific hidden" id="scientific-keypad">
+                    <button class="btn btn-function" data-operator="sin">sin</button>
+                    <button class="btn btn-function" data-operator="cos">cos</button>
+                    <button class="btn btn-function" data-operator="tan">tan</button>
+                    <button class="btn btn-operator" data-operator="(">(</button>
+                    <button class="btn btn-operator" data-operator=")">)</button>
+                    
+                    <button class="btn btn-function" data-operator="asin">asin</button>
+                    <button class="btn btn-function" data-operator="acos">acos</button>
+                    <button class="btn btn-function" data-operator="atan">atan</button>
+                    <button class="btn btn-operator" data-operator="log">log</button>
+                    <button class="btn btn-operator" data-operator="ln">ln</button>
+                    
+                    <button class="btn btn-function" data-operator="π">π</button>
+                    <button class="btn btn-function" data-operator="e">e</button>
+                    <button class="btn btn-function" data-operator="!">x!</button>
+                    <button class="btn btn-operator" data-operator="^2">x²</button>
+                    <button class="btn btn-operator" data-operator="^3">x³</button>
+                    
+                    <button class="btn btn-number" data-number="7">7</button>
+                    <button class="btn btn-number" data-number="8">8</button>
+                    <button class="btn btn-number" data-number="9">9</button>
+                    <button class="btn btn-operator" data-operator="/">/</button>
+                    <button class="btn btn-clear" data-action="clear">C</button>
+                    
+                    <button class="btn btn-number" data-number="4">4</button>
+                    <button class="btn btn-number" data-number="5">5</button>
+                    <button class="btn btn-number" data-number="6">6</button>
+                    <button class="btn btn-operator" data-operator="*">×</button>
+                    <button class="btn btn-clear" data-action="clear-entry">CE</button>
+                    
+                    <button class="btn btn-number" data-number="1">1</button>
+                    <button class="btn btn-number" data-number="2">2</button>
+                    <button class="btn btn-number" data-number="3">3</button>
+                    <button class="btn btn-operator" data-operator="-">-</button>
+                    <button class="btn btn-function" data-action="backspace"><i class="fas fa-backspace"></i></button>
+                    
+                    <button class="btn btn-number" data-number="0">0</button>
+                    <button class="btn btn-number" data-number=".">.</button>
+                    <button class="btn btn-equals" data-action="equals">=</button>
+                    <button class="btn btn-operator" data-operator="+">+</button>
+                    <button class="btn btn-function" data-operator="%">%</button>
+                </div>
+                
+                <!-- Programmer Calculator Keypad -->
+                <div class="keypad keypad-programmer hidden" id="programmer-keypad">
+                    <button class="btn btn-function" data-base="hex">HEX</button>
+                    <button class="btn btn-function" data-base="dec">DEC</button>
+                    <button class="btn btn-function" data-base="oct">OCT</button>
+                    <button class="btn btn-function" data-base="bin">BIN</button>
+                    <button class="btn btn-clear" data-action="clear">C</button>
+                    
+                    <button class="btn btn-function" data-operator="&">AND</button>
+                    <button class="btn btn-function" data-operator="|">OR</button>
+                    <button class="btn btn-function" data-operator="^">XOR</button>
+                    <button class="btn btn-function" data-operator="~">NOT</button>
+                    <button class="btn btn-clear" data-action="clear-entry">CE</button>
+                    
+                    <button class="btn btn-function" data-operator="<<">Lsh</button>
+                    <button class="btn btn-function" data-operator=">>">Rsh</button>
+                    <button class="btn btn-function" data-operator="%">Mod</button>
+                    <button class="btn btn-operator" data-operator="(">(</button>
+                    <button class="btn btn-operator" data-operator=")">)</button>
+                    
+                    <button class="btn btn-number" data-number="A">A</button>
+                    <button class="btn btn-number" data-number="B">B</button>
+                    <button class="btn btn-number" data-number="C">C</button>
+                    <button class="btn btn-operator" data-operator="/">/</button>
+                    <button class="btn btn-operator" data-operator="*">×</button>
+                    
+                    <button class="btn btn-number" data-number="D">D</button>
+                    <button class="btn btn-number" data-number="E">E</button>
+                    <button class="btn btn-number" data-number="F">F</button>
+                    <button class="btn btn-operator" data-operator="-">-</button>
+                    <button class="btn btn-operator" data-operator="+">+</button>
+                    
+                    <button class="btn btn-number" data-number="7">7</button>
+                    <button class="btn btn-number" data-number="8">8</button>
+                    <button class="btn btn-number" data-number="9">9</button>
+                    <button class="btn btn-function" data-action="backspace"><i class="fas fa-backspace"></i></button>
+                    <button class="btn btn-equals btn-wide" data-action="equals">=</button>
+                    
+                    <button class="btn btn-number" data-number="4">4</button>
+                    <button class="btn btn-number" data-number="5">5</button>
+                    <button class="btn btn-number" data-number="6">6</button>
+                    
+                    <button class="btn btn-number" data-number="1">1</button>
+                    <button class="btn btn-number" data-number="2">2</button>
+                    <button class="btn btn-number" data-number="3">3</button>
+                    
+                    <button class="btn btn-number btn-extra-wide" data-number="0">0</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Powerful Calculator with Basic, Scientific, and Programmer modes made by INEZA Emile visit us on facebook page #calculator spon. 
+            <span id="current-mode">Currently in Basic Mode</span> | 
+            Memory: <span id="memory-status">Empty</span></p>
+            <p>Keyboard shortcuts: Numbers (0-9), Operators (+, -, *, /), Enter (=), Escape (C)</p>
+        </div>
+    </div>
+
+    <script>
+        // Calculator state
+        const calculator = {
+            currentOperand: '0',
+            previousOperand: '',
+            operation: undefined,
+            memory: 0,
+            history: [],
+            currentMode: 'basic',
+            currentBase: 'dec'
+        };
+
+        // DOM elements
+        const currentOperationElement = document.getElementById('current-operation');
+        const previousOperationElement = document.getElementById('previous-operation');
+        const historyListElement = document.getElementById('history-list');
+        const memoryStatusElement = document.getElementById('memory-status');
+        const currentModeElement = document.getElementById('current-mode');
+        const clearHistoryButton = document.getElementById('clear-history');
+        
+        // Keypads
+        const basicKeypad = document.getElementById('basic-keypad');
+        const scientificKeypad = document.getElementById('scientific-keypad');
+        const programmerKeypad = document.getElementById('programmer-keypad');
+        
+        // Mode buttons
+        const modeButtons = document.querySelectorAll('.mode-btn');
+        
+        // Initialize calculator
+        function initCalculator() {
+            updateDisplay();
+            loadHistoryFromStorage();
+            setupEventListeners();
+            setupKeyboardSupport();
+        }
+        
+        // Set up event listeners
+        function setupEventListeners() {
+            // Mode switching
+            modeButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    switchMode(button.dataset.mode);
+                    modeButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                });
+            });
+            
+            // Calculator buttons
+            document.querySelectorAll('.keypad').forEach(keypad => {
+                keypad.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('btn')) {
+                        handleButtonClick(e.target);
+                    }
+                });
+            });
+            
+            // Memory buttons
+            document.getElementById('mc').addEventListener('click', clearMemory);
+            document.getElementById('mr').addEventListener('click', recallMemory);
+            document.getElementById('m-plus').addEventListener('click', addToMemory);
+            document.getElementById('m-minus').addEventListener('click', subtractFromMemory);
+            document.getElementById('ms').addEventListener('click', storeMemory);
+            
+            // History button
+            clearHistoryButton.addEventListener('click', clearHistory);
+        }
+        
+        // Handle button clicks
+        function handleButtonClick(button) {
+            const action = button.dataset.action;
+            const number = button.dataset.number;
+            const operator = button.dataset.operator;
+            const base = button.dataset.base;
+            
+            if (action) {
+                handleAction(action);
+            } else if (number !== undefined) {
+                appendNumber(number);
+            } else if (operator) {
+                chooseOperation(operator);
+            } else if (base) {
+                changeBase(base);
+            }
+            
+            updateDisplay();
+        }
+        
+        // Append number to current operand
+        function appendNumber(number) {
+            // Special handling for programmer mode
+            if (calculator.currentMode === 'programmer') {
+                const validChars = getValidCharsForBase();
+                if (!validChars.includes(number.toUpperCase())) {
+                    return; // Invalid character for current base
+                }
+            }
+            
+            // If current operand is '0', replace it with the new number
+            if (calculator.currentOperand === '0' || calculator.currentOperand === 'Error') {
+                calculator.currentOperand = number;
+            } else {
+                // Don't allow multiple decimal points
+                if (number === '.' && calculator.currentOperand.includes('.')) return;
+                
+                // Limit the length of the number
+                if (calculator.currentOperand.length < 15) {
+                    calculator.currentOperand += number;
+                }
+            }
+        }
+        
+        // Choose operation
+        function chooseOperation(operation) {
+            if (calculator.currentOperand === 'Error') return;
+            
+            // If there's no current operand, set it to 0
+            if (calculator.currentOperand === '') {
+                calculator.currentOperand = '0';
+            }
+            
+            // Handle special operations that can be performed immediately
+            const specialOperations = ['√', '^2', '^3', '1/x', 'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'log', 'ln', '!', 'π', 'e', '~'];
+            
+            if (specialOperations.includes(operation)) {
+                let result;
+                const current = parseFloat(calculator.currentOperand);
+                
+                try {
+                    switch (operation) {
+                        case '√':
+                            if (current < 0) throw new Error('Invalid input');
+                            result = Math.sqrt(current);
+                            break;
+                        case '^2':
+                            result = Math.pow(current, 2);
+                            break;
+                        case '^3':
+                            result = Math.pow(current, 3);
+                            break;
+                        case '1/x':
+                            if (current === 0) throw new Error('Division by zero');
+                            result = 1 / current;
+                            break;
+                        case 'sin':
+                            result = Math.sin(current * Math.PI / 180); // Convert to radians
+                            break;
+                        case 'cos':
+                            result = Math.cos(current * Math.PI / 180);
+                            break;
+                        case 'tan':
+                            result = Math.tan(current * Math.PI / 180);
+                            break;
+                        case 'asin':
+                            if (current < -1 || current > 1) throw new Error('Invalid input');
+                            result = Math.asin(current) * 180 / Math.PI; // Convert to degrees
+                            break;
+                        case 'acos':
+                            if (current < -1 || current > 1) throw new Error('Invalid input');
+                            result = Math.acos(current) * 180 / Math.PI;
+                            break;
+                        case 'atan':
+                            result = Math.atan(current) * 180 / Math.PI;
+                            break;
+                        case 'log':
+                            if (current <= 0) throw new Error('Invalid input');
+                            result = Math.log10(current);
+                            break;
+                        case 'ln':
+                            if (current <= 0) throw new Error('Invalid input');
+                            result = Math.log(current);
+                            break;
+                        case '!':
+                            if (current < 0 || !Number.isInteger(current)) throw new Error('Invalid input');
+                            result = factorial(current);
+                            break;
+                        case 'π':
+                            result = Math.PI;
+                            break;
+                        case 'e':
+                            result = Math.E;
+                            break;
+                        case '~':
+                            result = ~parseInt(current);
+                            break;
+                    }
+                    
+                    // Add to history
+                    addToHistory(`${getOperationSymbol(operation)}(${calculator.currentOperand}) = ${formatResult(result)}`);
+                    
+                    // Update calculator state
+                    calculator.previousOperand = `${getOperationSymbol(operation)}(${calculator.currentOperand})`;
+                    calculator.currentOperand = formatResult(result);
+                    calculator.operation = undefined;
+                } catch (error) {
+                    calculator.currentOperand = 'Error';
+                }
+                return;
+            }
+            
+            // For regular operations (+, -, *, /, ^, etc.)
+            if (calculator.previousOperand !== '') {
+                compute();
+            }
+            
+            calculator.operation = operation;
+            calculator.previousOperand = calculator.currentOperand;
+            calculator.currentOperand = '';
+        }
+        
+        // Handle actions (clear, equals, backspace)
+        function handleAction(action) {
+            switch (action) {
+                case 'clear':
+                    clearCalculator();
+                    break;
+                case 'clear-entry':
+                    clearEntry();
+                    break;
+                case 'equals':
+                    compute();
+                    break;
+                case 'backspace':
+                    backspace();
+                    break;
+            }
+        }
+        
+        // Compute the result
+        function compute() {
+            let computation;
+            const prev = parseFloat(calculator.previousOperand);
+            const current = parseFloat(calculator.currentOperand);
+            
+            // If either operand is not a number, return
+            if (isNaN(prev) || isNaN(current)) return;
+            
+            try {
+                switch (calculator.operation) {
+                    case '+':
+                        computation = prev + current;
+                        break;
+                    case '-':
+                        computation = prev - current;
+                        break;
+                    case '*':
+                        computation = prev * current;
+                        break;
+                    case '/':
+                        if (current === 0) throw new Error('Division by zero');
+                        computation = prev / current;
+                        break;
+                    case '^':
+                        computation = Math.pow(prev, current);
+                        break;
+                    case '%':
+                        computation = prev % current;
+                        break;
+                    case '&':
+                        computation = prev & current;
+                        break;
+                    case '|':
+                        computation = prev | current;
+                        break;
+                    case '^':
+                        computation = prev ^ current;
+                        break;
+                    case '<<':
+                        computation = prev << current;
+                        break;
+                    case '>>':
+                        computation = prev >> current;
+                        break;
+                    default:
+                        return;
+                }
+                
+                // Add to history
+                addToHistory(`${prev} ${getOperationSymbol(calculator.operation)} ${current} = ${formatResult(computation)}`);
+                
+                // Update calculator state
+                calculator.currentOperand = formatResult(computation);
+                calculator.operation = undefined;
+                calculator.previousOperand = '';
+            } catch (error) {
+                calculator.currentOperand = 'Error';
+            }
+        }
+        
+        // Clear the calculator
+        function clearCalculator() {
+            calculator.currentOperand = '0';
+            calculator.previousOperand = '';
+            calculator.operation = undefined;
+        }
+        
+        // Clear the current entry
+        function clearEntry() {
+            calculator.currentOperand = '0';
+        }
+        
+        // Remove the last character
+        function backspace() {
+            if (calculator.currentOperand === 'Error') {
+                calculator.currentOperand = '0';
+                return;
+            }
+            
+            if (calculator.currentOperand.length > 1) {
+                calculator.currentOperand = calculator.currentOperand.slice(0, -1);
+            } else {
+                calculator.currentOperand = '0';
+            }
+        }
+        
+        // Switch calculator mode
+        function switchMode(mode) {
+            calculator.currentMode = mode;
+            
+            // Hide all keypads
+            basicKeypad.classList.add('hidden');
+            scientificKeypad.classList.add('hidden');
+            programmerKeypad.classList.add('hidden');
+            
+            // Show the selected keypad
+            document.getElementById(`${mode}-keypad`).classList.remove('hidden');
+            
+            // Update mode indicator
+            const modeNames = {
+                basic: 'Basic',
+                scientific: 'Scientific',
+                programmer: 'Programmer'
+            };
+            currentModeElement.textContent = `Currently in ${modeNames[mode]} Mode`;
+            
+            // Reset calculator for programmer mode
+            if (mode === 'programmer') {
+                // Convert current value to decimal for programmer mode
+                const currentValue = parseFloat(calculator.currentOperand);
+                if (!isNaN(currentValue)) {
+                    calculator.currentOperand = Math.floor(currentValue).toString();
+                }
+            }
+            
+            updateDisplay();
+        }
+        
+        // Change number base (for programmer mode)
+        function changeBase(base) {
+            if (calculator.currentMode !== 'programmer') return;
+            
+            calculator.currentBase = base;
+            
+            // Convert current value to the new base
+            const currentValue = parseInt(calculator.currentOperand, 10);
+            if (!isNaN(currentValue)) {
+                switch (base) {
+                    case 'hex':
+                        calculator.currentOperand = currentValue.toString(16).toUpperCase();
+                        break;
+                    case 'dec':
+                        calculator.currentOperand = currentValue.toString(10);
+                        break;
+                    case 'oct':
+                        calculator.currentOperand = currentValue.toString(8);
+                        break;
+                    case 'bin':
+                        calculator.currentOperand = currentValue.toString(2);
+                        break;
+                }
+            }
+            
+            updateDisplay();
+        }
+        
+        // Get valid characters for current base
+        function getValidCharsForBase() {
+            switch (calculator.currentBase) {
+                case 'hex': return ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F'];
+                case 'dec': return ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+                case 'oct': return ['0', '1', '2', '3', '4', '5', '6', '7'];
+                case 'bin': return ['0', '1'];
+                default: return ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+            }
+        }
+        
+        // Memory functions
+        function clearMemory() {
+            calculator.memory = 0;
+            updateMemoryStatus();
+        }
+        
+        function recallMemory() {
+            if (calculator.currentOperand === 'Error') return;
+            calculator.currentOperand = calculator.memory.toString();
+            updateDisplay();
+        }
+        
+        function addToMemory() {
+            if (calculator.currentOperand === 'Error') return;
+            const current = parseFloat(calculator.currentOperand);
+            if (!isNaN(current)) {
+                calculator.memory += current;
+                updateMemoryStatus();
+            }
+        }
+        
+        function subtractFromMemory() {
+            if (calculator.currentOperand === 'Error') return;
+            const current = parseFloat(calculator.currentOperand);
+            if (!isNaN(current)) {
+                calculator.memory -= current;
+                updateMemoryStatus();
+            }
+        }
+        
+        function storeMemory() {
+            if (calculator.currentOperand === 'Error') return;
+            const current = parseFloat(calculator.currentOperand);
+            if (!isNaN(current)) {
+                calculator.memory = current;
+                updateMemoryStatus();
+            }
+        }
+        
+        function updateMemoryStatus() {
+            memoryStatusElement.textContent = calculator.memory === 0 ? 'Empty' : calculator.memory.toString();
+        }
+        
+        // History functions
+        function addToHistory(calculation) {
+            calculator.history.unshift(calculation);
+            if (calculator.history.length > 10) {
+                calculator.history.pop();
+            }
+            updateHistoryDisplay();
+            saveHistoryToStorage();
+        }
+        
+        function clearHistory() {
+            calculator.history = [];
+            updateHistoryDisplay();
+            saveHistoryToStorage();
+        }
+        
+        function updateHistoryDisplay() {
+            historyListElement.innerHTML = '';
+            calculator.history.forEach(item => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                historyItem.textContent = item;
+                historyListElement.appendChild(historyItem);
+            });
+        }
+        
+        function loadHistoryFromStorage() {
+            const savedHistory = localStorage.getItem('calculatorHistory');
+            if (savedHistory) {
+                calculator.history = JSON.parse(savedHistory);
+                updateHistoryDisplay();
+            }
+        }
+        
+        function saveHistoryToStorage() {
+            localStorage.setItem('calculatorHistory', JSON.stringify(calculator.history));
+        }
+        
+        // Update the display
+        function updateDisplay() {
+            currentOperationElement.textContent = calculator.currentOperand;
+            
+            if (calculator.operation != null) {
+                previousOperationElement.textContent = 
+                    `${calculator.previousOperand} ${getOperationSymbol(calculator.operation)}`;
+            } else {
+                previousOperationElement.textContent = calculator.previousOperand;
+            }
+        }
+        
+        // Get the symbol for an operation
+        function getOperationSymbol(operation) {
+            const symbols = {
+                '+': '+',
+                '-': '-',
+                '*': '×',
+                '/': '÷',
+                '^': '^',
+                '√': '√',
+                '%': '%',
+                '&': 'AND',
+                '|': 'OR',
+                '^': 'XOR',
+                '~': 'NOT',
+                '<<': '<<',
+                '>>': '>>'
+            };
+            return symbols[operation] || operation;
+        }
+        
+        // Format the result for display
+        function formatResult(number) {
+            // For programmer mode, return integer
+            if (calculator.currentMode === 'programmer') {
+                return Math.floor(number).toString();
+            }
+            
+            // Handle very large or very small numbers with scientific notation
+            if (Math.abs(number) > 99999999999999 || (Math.abs(number) < 0.000000001 && number !== 0)) {
+                return number.toExponential(8);
+            }
+            
+            // Round to avoid floating point precision issues
+            const rounded = Math.round(number * 100000000) / 100000000;
+            
+            // Convert to string and remove trailing zeros
+            let result = rounded.toString();
+            if (result.includes('.')) {
+                result = result.replace(/\.?0+$/, '');
+            }
+            
+            return result;
+        }
+        
+        // Calculate factorial
+        function factorial(n) {
+            if (n === 0 || n === 1) return 1;
+            let result = 1;
+            for (let i = 2; i <= n; i++) {
+                result *= i;
+            }
+            return result;
+        }
+        
+        // Keyboard support
+        function setupKeyboardSupport() {
+            document.addEventListener('keydown', (e) => {
+                // Prevent default for calculator keys
+                if (/[\d+\-*/.=]|Enter|Escape|Backspace/.test(e.key)) {
+                    e.preventDefault();
+                }
+                
+                if (e.key >= '0' && e.key <= '9') {
+                    appendNumber(e.key);
+                } else if (e.key === '.') {
+                    appendNumber('.');
+                } else if (e.key === '+' || e.key === '-' || e.key === '*' || e.key === '/') {
+                    chooseOperation(e.key);
+                } else if (e.key === 'Enter' || e.key === '=') {
+                    compute();
+                } else if (e.key === 'Escape') {
+                    clearCalculator();
+                } else if (e.key === 'Backspace') {
+                    backspace();
+                } else if (e.key === '%') {
+                    chooseOperation('%');
+                } else if (e.key === '^') {
+                    chooseOperation('^');
+                }
+                
+                updateDisplay();
+            });
+        }
+        
+        // Initialize the calculator
+        initCalculator();
+    </script>
+</body>
+</html>
